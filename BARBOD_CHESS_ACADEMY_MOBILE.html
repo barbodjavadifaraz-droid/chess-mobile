@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07130e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>BARBOD CHESS ACADEMY OFFLINE</title>
+<style>
+:root{--bg:#07130e;--panel:#10251b;--line:#28523a;--green:#66e99a;--text:#eaffef}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
+header{padding:18px;text-align:center;background:#10271c;border-bottom:2px solid #286d46}h1{margin:0;color:var(--green);font-size:clamp(22px,4vw,34px)}header p{color:#a9cbb5}
+nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:12px;background:#0b1c13;position:sticky;top:0;z-index:5}
+.tabbtn,button,select{font:inherit;border:0;border-radius:9px;padding:10px 14px;background:#17613a;color:white;cursor:pointer}
+.tabbtn.active{background:#69d995;color:#082014;font-weight:bold}
+.tab{display:none}.tab.active{display:block}
+.layout{max-width:1180px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;min-width:0}
+#board{width:min(100%,620px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);margin:auto;border:5px solid #34513c;border-radius:6px;overflow:hidden;direction:ltr}
+.square{display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;aspect-ratio:1;font-size:clamp(25px,6.8vw,60px);padding:0;border:0;border-radius:0;margin:0}
+.light{background:#e9d5ad}.dark{background:#70916c}.square.selected{background:#e4d44e!important}.square.last{box-shadow:inset 0 0 0 5px #e6cf48}
+.square.target:after{content:"";width:22%;height:22%;border-radius:50%;background:#235c39;position:absolute;opacity:.72}
+.square.capture:after{content:"";position:absolute;inset:3px;border:5px solid #b44c3c;border-radius:50%}
+.white-piece{color:#fff;text-shadow:1px 2px 3px #333}.black-piece{color:#151515;text-shadow:1px 1px 2px #eee}
+#status{text-align:center;padding:10px;color:#8cf3ad;font-weight:bold;min-height:42px}
+.controls,.row{display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:center;margin-top:12px}
+h2,h3{color:#70e99b}h3{margin:15px 0 8px}select{background:#183b29;border:1px solid #39664b}
+#history{max-height:160px;overflow:auto;background:#081910;padding:10px;border-radius:9px;line-height:2;min-height:42px;direction:ltr;text-align:left}
+.lesson{background:#193b29;padding:11px;border-radius:10px;margin:7px 0;cursor:pointer;border:1px solid transparent;line-height:1.8}
+.lesson.active,.lesson:hover{border-color:#6fe99d}
+.info{background:#092217;padding:12px;border-radius:10px;line-height:2;min-height:75px}
+small{color:#a4c4af;line-height:1.8;display:block;margin-top:10px}
+button:disabled{opacity:.45;cursor:not-allowed}.primary{background:#21864e}.secondary{background:#315744}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.square{font-size:clamp(24px,10vw,52px)}}
+
+/* Mobile-first refinements */
+html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:contain}
+body{min-height:100dvh;padding-bottom:env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
+button,select{min-height:44px;touch-action:manipulation}
+header{padding:clamp(12px,3vw,18px) 10px}
+header p{margin:8px 0 0;font-size:14px}
+nav{z-index:20;gap:7px;padding:9px 10px;overflow-x:auto;justify-content:flex-start;flex-wrap:nowrap;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.tabbtn{flex:0 0 auto;white-space:nowrap;padding:11px 14px}
+.layout{width:100%;max-width:1180px;padding:12px;grid-template-columns:minmax(0,1fr) minmax(250px,320px);gap:12px}
+.panel{padding:clamp(10px,2.5vw,15px)}
+#board{width:min(100%,620px);border-width:3px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.square{min-width:0;min-height:0;font-size:clamp(25px, min(8vw, 8vh), 60px);line-height:1}
+.controls button,.row button{flex:1 1 auto}
+.row{gap:8px}
+.row label{font-size:14px}
+select{max-width:100%;min-width:0}
+#history{overflow-x:auto;white-space:normal;overflow-wrap:anywhere}
+.lesson{min-height:46px;display:flex;align-items:center}
+.info{overflow-wrap:anywhere}
+@media(max-width:780px){
+  .layout{grid-template-columns:minmax(0,1fr);padding:9px;gap:10px}
+  .panel{border-radius:12px}
+  #board{width:min(100%, min(92vw, 620px));}
+  .square{font-size:clamp(27px, 10.5vw, 54px)}
+  .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .controls button{width:100%;padding:11px 7px}
+  .row{display:grid;grid-template-columns:auto minmax(0,1fr);justify-content:stretch}
+  .row select{width:100%}
+  h2{font-size:20px}
+  h3{font-size:17px}
+  #status{font-size:15px}
+}
+@media(max-width:380px){
+  header h1{font-size:20px}
+  header p{font-size:12px}
+  nav{padding:7px}
+  .tabbtn{font-size:13px;padding:10px 11px}
+  .layout{padding:7px}
+  .panel{padding:9px}
+  .square{font-size:clamp(24px, 10vw, 40px)}
+  .controls{grid-template-columns:1fr 1fr}
+}
+@media(orientation:landscape) and (max-height:520px){
+  header{padding:7px}
+  header p{display:none}
+  nav{padding:5px}
+  .layout{grid-template-columns:minmax(0,1fr) minmax(220px,32%);align-items:start}
+  #board{width:min(68vh, 480px)}
+  .square{font-size:clamp(20px, 7vh, 42px)}
+}
+
+</style></head>
+<body>
+<header><h1>♟ BARBOD CHESS ACADEMY ♟</h1><p>آکادمی شطرنج کاملاً آفلاین</p></header>
+<nav>
+<button class="tabbtn active" data-tab="play">♟ صفحه بازی</button>
+<button class="tabbtn" data-tab="coach">🤖 حریف هوشمند</button>
+<button class="tabbtn" data-tab="learn">🎓 آموزش قوانین</button>
+</nav>
+<section id="play" class="tab active">
+<div class="layout">
+<main class="panel">
+<div id="status">نوبت سفید</div><div id="board"></div>
+<div class="controls"><button id="undo" type="button">↩ بازگشت</button><button id="restart" type="button">شروع مجدد</button><button id="flip" type="button">چرخاندن صفحه</button></div>
+<h3>تنظیمات بازی</h3><div class="row">
+<label>حالت بازی</label><select id="mode"><option value="ai">با کامپیوتر</option><option value="two">دو نفره</option></select>
+<label>سطح</label><select id="level"><option value="easy">آسان</option><option value="medium" selected>متوسط</option><option value="hard">سخت</option></select>
+</div><h3>تاریخچه حرکات</h3><div id="history">هنوز حرکتی انجام نشده است.</div>
+</main>
+<aside class="panel"><h3>راهنمای سریع</h3><div id="moveInfo" class="info">روی مهره خود کلیک کن و خانه مقصد را انتخاب کن. خانه‌های مجاز مشخص می‌شوند.</div><h3>وضعیت حریف</h3><div id="quickAI" class="info">حریف کامپیوتری آماده است. برای تنظیم سطح و دیدن توضیحات به تب «حریف هوشمند» برو.</div></aside>
+</div></section>
+<section id="coach" class="tab">
+<div class="layout">
+<main class="panel">
+<h2>🤖 مرکز حریف هوشمند</h2>
+<p>این بخش کنترل کامل حریف کامپیوتری را دارد. حرکت کامپیوتر پس از هر حرکت سفید به‌صورت خودکار انجام می‌شود.</p>
+<div class="row"><label for="aiLevel">قدرت حریف:</label><select id="aiLevel"><option value="easy">آسان – حرکت‌های ساده</option><option value="medium" selected>متوسط – جست‌وجوی چند حرکت</option><option value="hard">قوی – جست‌وجوی عمیق‌تر</option></select></div>
+<div class="row"><button id="aiEnable" class="primary">فعال کردن حریف</button><button id="aiMoveNow" class="secondary">درخواست حرکت کامپیوتر</button></div>
+<h3>وضعیت هوش مصنوعی</h3><div id="aiStatus" class="info">آماده بازی؛ مهره‌های سفید را حرکت بده تا کامپیوتر پاسخ دهد.</div>
+<h3>آخرین تصمیم حریف</h3><div id="aiReason" class="info">هنوز حرکتی انجام نشده است.</div>
+</main>
+<aside class="panel"><h3>حریف چگونه بازی می‌کند؟</h3><div class="info">حریف با الگوریتم Minimax و هرس آلفا-بتا، حرکت‌های قانونی را بررسی می‌کند. در ارزیابی، ارزش مهره‌ها، موقعیت آن‌ها و کیش‌ومات در نظر گرفته می‌شود.</div><h3>اگر حریف حرکت نکرد</h3><div class="info">مطمئن شو حالت بازی روی «با کامپیوتر» است، نوبت سیاه باشد و بازی تمام نشده باشد. دکمه «درخواست حرکت کامپیوتر» هم برای اجرای دستی وجود دارد.</div></aside>
+</div></section>
+<section id="learn" class="tab"><div class="layout">
+<main class="panel"><h2>🎓 درس‌های شطرنج</h2>
+<div class="lesson active" data-lesson="ep">♟ آن‌پاسان</div><div class="lesson" data-lesson="castle">♜ قلعه رفتن</div><div class="lesson" data-lesson="promotion">👑 ارتقای سرباز</div><div class="lesson" data-lesson="check">♚ کیش و کیش‌ومات</div><div class="lesson" data-lesson="stalemate">🤝 پات</div><div class="lesson" data-lesson="fork">⚔️ چنگال</div><div class="lesson" data-lesson="pin">📌 آچمزی</div>
+</main><aside class="panel"><h3>توضیحات درس</h3><div id="lessonText" class="info"></div></aside>
+</div></section>
+<script>
+"use strict";
+/* Compact offline chess rules engine */
+const glyph={K:"♔",Q:"♕",R:"♖",B:"♗",N:"♘",P:"♙",k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
+const dirs={n:[-33,-31,-18,-14,14,18,31,33],b:[-17,-15,15,17],r:[-16,-1,1,16],k:[-17,-16,-15,-1,1,15,16,17]};
+const on=i=>i>=0&&i<128&&!(i&0x88),side=p=>!p||p==="."?0:p===p.toUpperCase()?1:-1;
+const sq=i=>"abcdefgh"[i&7]+(8-(i>>4)),idx=s=>(8-Number(s[1]))*16+"abcdefgh".indexOf(s[0]);
+const clone=s=>({b:s.b.slice(),t:s.t,c:s.c,ep:s.ep,half:s.half,full:s.full});
+function initial(){let b=Array(128).fill(".");["rnbqkbnr","pppppppp","........","........","........","........","PPPPPPPP","RNBQKBNR"].forEach((row,r)=>[...row].forEach((p,c)=>b[r*16+c]=p));return{b,t:1,c:15,ep:-1,half:0,full:1};}
+let state=initial(),history=[],selected=null,targets=[],flipped=false,aiBusy=false,lastMove=null;
+function attacked(s,target,by){for(let f=0;f<128;f++){if(!on(f)||side(s.b[f])!==by)continue;let p=s.b[f].toLowerCase();if(p==="p"){if(target===f-16*by-1||target===f-16*by+1)return true;continue;}for(let d of(dirs[p]||[])){for(let t=f+d;on(t);t+=d){if(t===target)return true;if(s.b[t]!=="."||p==="n"||p==="k")break;}}}return false;}
+function kingSquare(s,c){return s.b.indexOf(c===1?"K":"k");}
+function inCheck(s,c=s.t){return attacked(s,kingSquare(s,c),-c);}
+function apply(s,m){let[f,t,promo,flag]=m,b=s.b.slice(),piece=b[f],capt=b[t],c=s.c;b[f]=".";b[t]=promo?(s.t===1?promo.toUpperCase():promo):piece;if(flag==="ep")b[t+16*s.t]=".";if(flag==="castle"){let rf=t>f?f+3:f-4,rt=t>f?f+1:f-1;b[rt]=b[rf];b[rf]=".";}if(piece==="K")c&=~3;if(piece==="k")c&=~12;let bits={119:1,112:2,7:4,0:8};if(piece.toLowerCase()==="r")c&=~(bits[f]||0);if(capt.toLowerCase()==="r")c&=~(bits[t]||0);return{b,t:-s.t,c,ep:piece.toLowerCase()==="p"&&Math.abs(t-f)===32?(t+f)/2:-1,half:piece.toLowerCase()==="p"||capt!=="."||flag==="ep"?0:s.half+1,full:s.full+(s.t===-1?1:0)};}
+function pseudo(s){let out=[];for(let f=0;f<128;f++){if(!on(f)||side(s.b[f])!==s.t)continue;let p=s.b[f].toLowerCase(),add=(t,flag="")=>{if(s.b[t].toLowerCase()==="k")return;if(p==="p"&&(t>>4===0||t>>4===7))for(let q of["q","r","b","n"])out.push([f,t,q,flag]);else out.push([f,t,"",flag]);};if(p==="p"){let t=f-16*s.t;if(on(t)&&s.b[t]==="."){add(t);let u=t-16*s.t;if((f>>4)===(s.t===1?6:1)&&s.b[u]===".")add(u);}for(let d of[-1,1]){let u=t+d;if(!on(u))continue;if(side(s.b[u])===-s.t)add(u);else if(u===s.ep&&s.b[u]==="."&&s.b[u+16*s.t]===(s.t===1?"p":"P"))add(u,"ep");}}else{for(let d of(dirs[p]||[]))for(let t=f+d;on(t);t+=d){if(side(s.b[t])===s.t)break;add(t);if(s.b[t]!=="."||p==="n"||p==="k")break;}let home=s.t===1?116:4,rook=s.t===1?"R":"r",bits=s.t===1?[1,2]:[4,8];if(p==="k"&&f===home&&!inCheck(s)){if((s.c&bits[0])&&s.b[f+3]===rook&&s.b[f+1]==="."&&s.b[f+2]==="."&&!attacked(s,f+1,-s.t)&&!attacked(s,f+2,-s.t))add(f+2,"castle");if((s.c&bits[1])&&s.b[f-4]===rook&&s.b[f-1]==="."&&s.b[f-2]==="."&&s.b[f-3]==="."&&!attacked(s,f-1,-s.t)&&!attacked(s,f-2,-s.t))add(f-2,"castle");}}}return out;}
+function legal(s){return pseudo(s).filter(m=>!inCheck(apply(s,m),s.t));}
+function san(s,m){let[f,t,promo,flag]=m,p=s.b[f].toUpperCase(),capture=s.b[t]!=="."||flag==="ep",txt="";if(flag==="castle")txt=t>f?"O-O":"O-O-O";else{if(p!=="P")txt=p;else if(capture)txt=sq(f)[0];txt+=(capture?"x":"")+sq(t)+(promo?"="+promo.toUpperCase():"");}let n=apply(s,m);return txt+(inCheck(n)?legal(n).length?"+":"#":"");}
+function insufficient(s){let ps=[];for(let i=0;i<128;i++)if(on(i)&&s.b[i]!=="."&&s.b[i].toLowerCase()!=="k")ps.push(s.b[i].toLowerCase());return ps.length===0||(ps.length===1&&["b","n"].includes(ps[0]));}
+function gameStatus(){let ms=legal(state),ck=inCheck(state);if(!ms.length)return{done:true,text:ck?"کیش‌ومات! "+(state.t===1?"سیاه":"سفید")+" برنده شد.":"پات! بازی مساوی شد."};if(insufficient(state))return{done:true,text:"مساوی: مهره کافی برای مات وجود ندارد."};if(state.half>=100)return{done:true,text:"مساوی بر اساس قانون پنجاه حرکت."};return{done:false,text:(state.t===1?"نوبت سفید":"نوبت سیاه")+(ck?" — کیش!":"")};}
+function render(){let board=document.getElementById("board");board.innerHTML="";let files=flipped?["h","g","f","e","d","c","b","a"]:["a","b","c","d","e","f","g","h"],ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1];for(let r of ranks)for(let f of files){let name=f+r,i=idx(name),p=state.b[i],el=document.createElement("button");el.className="square "+(((i>>4)+(i&7))%2?"dark":"light");if(selected===name)el.classList.add("selected");if(lastMove&&(lastMove.from===name||lastMove.to===name))el.classList.add("last");if(targets.includes(name)){el.classList.add("target");if(p!==".")el.classList.add("capture");}if(p!=="."){let sp=document.createElement("span");sp.className=side(p)===1?"white-piece":"black-piece";sp.textContent=glyph[p];el.append(sp);}el.onclick=()=>click(name);board.append(el);}document.getElementById("status").textContent=gameStatus().text;document.getElementById("history").innerHTML=history.length?history.map((h,i)=>(i%2===0?"<b>"+(i/2+1)+".</b> ":"")+h.notation).join("  "):"هنوز حرکتی انجام نشده است.";document.getElementById("undo").disabled=!history.length||aiBusy;}
+function commit(m,actor="human"){let notation=san(state,m),before=clone(state),from=sq(m[0]),to=sq(m[1]),flag=m[3];state=apply(state,m);history.push({before,notation,from,to});lastMove={from,to};selected=null;targets=[];render();let msg=flag==="ep"?"آن‌پاسان انجام شد!":flag==="castle"?"قلعه رفتن انجام شد!":m[2]?"سرباز ارتقا پیدا کرد!":notation.includes("#")?"کیش‌ومات!":notation.includes("+")?"کیش!":"حرکت "+notation+" انجام شد.";document.getElementById("moveInfo").textContent=msg;if(actor==="ai"){document.getElementById("aiReason").textContent="حرکت انتخاب‌شده: "+notation+" ("+from+" به "+to+").";document.getElementById("aiStatus").textContent="حرکت کامپیوتر انجام شد؛ "+gameStatus().text;}return msg;}
+function click(name){if(aiBusy||gameStatus().done)return;if(document.getElementById("mode").value==="ai"&&state.t===-1)return;let p=state.b[idx(name)];if(selected){let opts=legal(state).filter(m=>sq(m[0])===selected&&sq(m[1])===name);if(opts.length){let chosen=opts[0];if(opts.length>1){let a=prompt("ارتقای سرباز: q وزیر، r رخ، b فیل، n اسب","q");if(a===null)return;chosen=opts.find(m=>m[2]===(["q","r","b","n"].includes(a.toLowerCase())?a.toLowerCase():"q"));}commit(chosen);if(document.getElementById("mode").value==="ai"&&!gameStatus().done&&state.t===-1)setTimeout(aiMove,100);return;}}if(p!=="."&&side(p)===state.t){selected=name;targets=legal(state).filter(m=>sq(m[0])===name).map(m=>sq(m[1]));}else{selected=null;targets=[];}render();}
+function evaluate(s){const val={p:100,n:320,b:330,r:500,q:900,k:20000};let score=0;for(let i=0;i<128;i++)if(on(i)&&s.b[i]!=="."){let p=s.b[i],v=val[p.toLowerCase()],center=3.5-(Math.abs(3.5-(i&7))+Math.abs(3.5-(i>>4)))/2;let bonus=p.toLowerCase()==="p"?(p===p.toUpperCase()?6-(i>>4):(i>>4)-1)*7:["n","b"].includes(p.toLowerCase())?center*8:0;score+=side(p)*(v+bonus);}return score;}
+function search(s,depth,alpha,beta,ply=0){let moves=legal(s);if(!moves.length)return inCheck(s)?-100000+ply:0;if(insufficient(s))return 0;if(depth===0)return (s.t===1?1:-1)*evaluate(s);moves.sort((a,b)=>{let va=(s.b[a[1]]!=="."?10:0)+(a[2]?3:0),vb=(s.b[b[1]]!=="."?10:0)+(b[2]?3:0);return vb-va;});let best=-Infinity;for(let m of moves){let score=-search(apply(s,m),depth-1,-beta,-alpha,ply+1);if(score>best)best=score;if(score>alpha)alpha=score;if(alpha>=beta)break;}return best;}
+function aiMove(){if(aiBusy||gameStatus().done||state.t!==-1||document.getElementById("mode").value!=="ai")return;aiBusy=true;document.getElementById("aiStatus").textContent="کامپیوتر در حال بررسی حرکت‌های قانونی است…";document.getElementById("quickAI").textContent="🤖 کامپیوتر در حال فکر کردن است…";render();setTimeout(()=>{try{let moves=legal(state),level=document.getElementById("aiLevel").value;document.getElementById("level").value=level;if(!moves.length)return;let depth=level==="easy"?1:level==="medium"?2:3;let chosen;if(level==="easy"){let caps=moves.filter(m=>state.b[m[1]]!==".");let pool=caps.length&&Math.random()<.6?caps:moves;chosen=pool[Math.floor(Math.random()*pool.length)];}else{let best=-Infinity,list=[];for(let m of moves){let score=-search(apply(state,m),depth-1,-Infinity,Infinity,1);score+=Math.random()*.05;if(score>best+.001){best=score;list=[m];}else if(Math.abs(score-best)<.001)list.push(m);}chosen=list[Math.floor(Math.random()*list.length)];}commit(chosen,"ai");document.getElementById("quickAI").textContent="آخرین حرکت حریف: "+history[history.length-1].notation; }catch(e){document.getElementById("aiStatus").textContent="خطا در محاسبه حرکت: "+e.message;}finally{aiBusy=false;render();}},30);}
+function undo(){if(aiBusy||!history.length)return;let n=document.getElementById("mode").value==="ai"&&state.t===1?2:1;while(n--&&history.length){let h=history.pop();state=h.before;lastMove=history.length?{from:history[history.length-1].from,to:history[history.length-1].to}:null;}selected=null;targets=[];render();document.getElementById("aiStatus").textContent="حرکت قبلی بازگردانده شد.";}
+function restart(){state=initial();history=[];selected=null;targets=[];lastMove=null;render();document.getElementById("aiStatus").textContent="بازی تازه است؛ نوبت سفید.";document.getElementById("aiReason").textContent="هنوز حرکتی انجام نشده است.";}
+document.getElementById("undo").onclick=undo;document.getElementById("restart").onclick=restart;document.getElementById("flip").onclick=()=>{flipped=!flipped;render();};
+document.getElementById("mode").onchange=()=>{restart();document.getElementById("aiStatus").textContent=document.getElementById("mode").value==="two"?"حالت دونفره فعال شد.":"حالت بازی با کامپیوتر فعال شد.";};
+document.getElementById("aiLevel").onchange=e=>document.getElementById("level").value=e.target.value;
+document.getElementById("level").onchange=e=>document.getElementById("aiLevel").value=e.target.value;
+document.getElementById("aiEnable").onclick=()=>{document.getElementById("mode").value="ai";document.getElementById("aiStatus").textContent="حریف فعال است. پس از حرکت سفید، سیاه پاسخ می‌دهد.";if(state.t===-1)aiMove();};
+document.getElementById("aiMoveNow").onclick=()=>{if(document.getElementById("mode").value!=="ai"){document.getElementById("aiStatus").textContent="ابتدا حالت بازی را روی «با کامپیوتر» بگذار.";return;}if(state.t!==-1){document.getElementById("aiStatus").textContent="هنوز نوبت سفید است؛ ابتدا یک حرکت انجام بده.";return;}aiMove();};
+const lessons={
+ep:"<b>آن‌پاسان</b><br>اگر سرباز حریف از خانه شروع خود دو خانه جلو بیاید و کنار سرباز تو قرار بگیرد، فقط در حرکت بلافاصله بعدی می‌توانی آن را از خانه عبورکرده بگیری. نمونه: سرباز سفید e5 و سیاه d7؛ سیاه d7-d5 می‌رود و سفید e5xd6 e.p. بازی می‌کند.",
+castle:"<b>قلعه رفتن</b><br>شاه دو خانه به سمت رخ حرکت می‌کند و رخ کنار شاه می‌آید. قلعه کوتاه O-O و قلعه بلند O-O-O است. شاه و رخ نباید قبلاً حرکت کرده باشند؛ خانه‌های میان آن‌ها باید خالی باشند و شاه نباید در کیش باشد یا از خانه تحت حمله عبور کند.",
+promotion:"<b>ارتقای سرباز</b><br>وقتی سرباز به آخرین ردیف برسد باید به وزیر، رخ، فیل یا اسب تبدیل شود. انتخاب وزیر معمولاً رایج‌تر است.",
+check:"<b>کیش و کیش‌ومات</b><br>کیش یعنی شاه مورد حمله است و باید از خطر خارج شود. اگر هیچ حرکت قانونی برای نجات شاه وجود نداشته باشد، کیش‌ومات رخ می‌دهد و بازی تمام می‌شود.",
+stalemate:"<b>پات</b><br>اگر بازیکن نوبت‌دار هیچ حرکت قانونی نداشته باشد اما شاه او کیش نباشد، بازی مساوی است.",
+fork:"<b>چنگال</b><br>یک مهره با یک حرکت هم‌زمان به دو یا چند مهره حریف حمله می‌کند؛ اسب برای این تاکتیک بسیار مناسب است.",
+pin:"<b>آچمزی</b><br>مهره‌ای که حرکتش باعث آشکار شدن حمله به شاه یا مهره مهم پشت سرش شود، آچمز شده است."
+};
+document.querySelectorAll(".lesson").forEach(el=>el.onclick=()=>{document.querySelectorAll(".lesson").forEach(x=>x.classList.remove("active"));el.classList.add("active");document.getElementById("lessonText").innerHTML=lessons[el.dataset.lesson];});
+document.querySelectorAll(".tabbtn").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tabbtn").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active");});
+document.getElementById("lessonText").innerHTML=lessons.ep;
+render();
+</script></body></html>
